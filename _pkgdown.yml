@@ -1,0 +1,33 @@
+url: https://ebrahimkhaled.github.io/deepgof/
+
+template:
+  bootstrap: 5
+
+home:
+  title: Pretrained goodness-of-fit test for logistic and ordinal regression
+  description: >
+    Tests whether a binary logistic or a proportional-odds model describes its
+    data, and shows at which covariates it fails. The test statistic comes from
+    neural networks with fixed weights, the p-value from responses simulated
+    from the user's own model.
+
+reference:
+- title: The test
+  contents:
+  - deepgof
+  - deepgof_versions
+  - deepgof-package
+
+- title: Looking at a result
+  contents:
+  - print.deepgof
+  - summary.deepgof
+  - plot.deepgof
+  - misfit_shape
+  - as.data.frame.deepgof
+
+articles:
+- title: Guide
+  navbar: ~
+  contents:
+  - deepgof

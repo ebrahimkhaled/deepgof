@@ -1,0 +1,15 @@
+^\.git$
+^\.github$
+^\.gitattributes$
+^\.Rproj\.user$
+^.*\.Rproj$
+^\.Rhistory$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^README\.Rmd$
+^deepgof_.*\.tar\.gz$
+^deepgof\.Rcheck$
+^tests/testthat/testthat-problems\.rds$

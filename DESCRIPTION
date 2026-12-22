@@ -1,0 +1,56 @@
+Package: deepgof
+Type: Package
+Title: Pretrained Goodness-of-Fit Test for Logistic and Ordinal Regression
+Version: 0.1.0
+Authors@R: person(given = "Ebrahim Khaled", family = "Ebrahim",
+                  email = "ebrahimkhaled@alexu.edu.eg",
+                  role = c("aut", "cre"),
+                  comment = c(ORCID = "0009-0006-7839-8778"))
+Description: A goodness-of-fit test for fitted binary logistic regression
+    and proportional-odds (cumulative logit) models. Neural networks that were trained on simulated data sets read
+    the covariates and the fitted model, and propose functions that the model
+    may have missed. Score statistics measure how well these functions go
+    with the residuals, and their Bayes factors are averaged to one score. The
+    p-value comes from responses simulated from the fitted model, which are
+    scored at the same fit or after a new one. Bayes factors and p-values
+    adjusted for multiple testing are given for every covariate and every pair
+    of covariates, so that the test also says where the model fails, and the
+    shape of the misfit can be estimated and plotted. A penalised fit is used
+    if the maximum likelihood estimates do not exist. The weights of the
+    networks are fixed and shipped with the package, and everything runs in
+    compiled code, so that no deep learning software is needed. Models fitted
+    by glm(), by polr() from 'MASS', by clm() from 'ordinal' and by lrm() from
+    'rms' are accepted, or a formula with a data frame. The test with refits
+    is a parametric bootstrap as in Stute, Gonzalez Manteiga and Presedo
+    Quindimil (1993) <doi:10.1007/BF02613687>, its early stopping follows
+    Besag and Clifford (1991) <doi:10.1093/biomet/78.2.301>, the adjusted
+    p-values follow Westfall and Young (1993, ISBN:9780471557616), and the
+    networks use the exchangeable layers of Hartford, Graham, Leyton-Brown and
+    Ravanbakhsh (2018) <doi:10.48550/arXiv.1803.02879>.
+License: GPL-3
+URL: https://github.com/ebrahimkhaled/deepgof
+BugReports: https://github.com/ebrahimkhaled/deepgof/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.0.0)
+Imports:
+    graphics,
+    grDevices,
+    Rcpp,
+    stats,
+    utils
+LinkingTo:
+    Rcpp
+Suggests:
+    knitr,
+    MASS,
+    ordinal,
+    rmarkdown,
+    rms,
+    survival,
+    testthat (>= 3.1.5)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2

@@ -1,0 +1,14 @@
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+/*.tar.gz
+/*.Rcheck/
+/docs/
+src/*.o
+src/*.so
+src/*.dll
+vignettes/*.html
+vignettes/*.R
+__pycache__/
+tests/testthat/testthat-problems.rds

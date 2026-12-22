@@ -1,0 +1,14 @@
+citHeader("To cite deepgof in publications use:")
+
+bibentry(
+  bibtype  = "Unpublished",
+  title    = "A Pretrained Goodness-of-Fit Test for Logistic and Ordinal Regression",
+  author   = person("Ebrahim Khaled", "Ebrahim"),
+  year     = "2027",
+  note     = paste("Manuscript; R package deepgof version", meta$Version),
+  textVersion = paste(
+    "Ebrahim, E. K. (2027).",
+    "A Pretrained Goodness-of-Fit Test for Logistic and Ordinal Regression.",
+    paste0("Manuscript. R package deepgof version ", meta$Version, ".")
+  )
+)

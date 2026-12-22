@@ -1,0 +1,188 @@
+---
+title: "Testing the fit of logistic and ordinal regression models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Testing the fit of logistic and ordinal regression models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+have <- requireNamespace("MASS", quietly = TRUE) && requireNamespace("survival", quietly = TRUE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 3.8, fig.align = "center", eval = have)
+```
+
+```{r, echo = FALSE, results = "asis", eval = !have}
+cat("The packages MASS and survival are not installed here, so the code below was not run.")
+```
+
+A logistic regression model can be wrong in many ways. The effect of a covariate may be curved, two covariates may interact, or
+the logit link may not suit the data. A classical goodness-of-fit test finds some of these and overlooks others.
+
+The function `deepgof()` uses neural networks that have seen many simulated data sets with wrong models. A network reads the
+covariates and the fitted model, and proposes functions that the model may have missed. The test measures how well each of them
+goes with the residuals. This gives Bayes factors, one for every place where the model could fail, and their average is the score of
+the model.
+
+What counts as a large score depends on the data. So the test draws new responses from your model and scores them in the same way.
+The p-value says how often such a response has a score at least as large as that of your data.
+
+The weights of the networks are fixed and are part of the package. Nothing is trained when you run the test.
+
+## A model that fits: low birth weight
+
+The data frame `birthwt` in the package MASS describes 189 births. The response is a weight below 2.5 kg. This is the logistic
+model with main effects from the book of Venables and Ripley (2002).
+
+```{r}
+library(deepgof)
+
+births <- with(MASS::birthwt, data.frame(
+  low, age, lwt,
+  race = factor(race, labels = c("white", "black", "other")),
+  smoke = smoke > 0, ptd = ptl > 0, ht = ht > 0, ui = ui > 0,
+  ftv = factor(pmin(ftv, 2), labels = c("0", "1", "2+"))))
+fit <- glm(low ~ ., family = binomial, data = births)
+
+test <- deepgof(fit, seed = 1)
+test
+```
+
+The p-value is `r if (have) format(test$p.value, digits = 2)`. Many of the simulated responses look worse to the networks than the
+data, so the test has nothing to say against the model. That is not a proof that the model is right. With 189 rows and ten
+columns a moderate misfit is easily missed. The shares of the places add up to one in every data set. They say where a misfit would
+be if there were one, and they are no sign of a misfit.
+
+The random numbers of the test come from `seed`. With another seed the p-value changes a little. `summary()` gives its
+standard error, among other things.
+
+## A model that does not fit: stage of liver disease
+
+The data frame `pbc` in the package survival holds patients with primary biliary cholangitis, a disease of the liver. It has four
+stages. We model the stage by age and by the bilirubin in the blood, with proportional odds.
+
+```{r}
+liver <- subset(survival::pbc, !is.na(stage))
+liver$stage <- factor(liver$stage, ordered = TRUE)
+
+model <- MASS::polr(stage ~ age + bili, data = liver)
+test <- deepgof(model, seed = 1)
+summary(test)
+```
+
+The p-value is `r if (have) format(test$p.value, digits = 2)`. The score of the data is
+`r if (have) format(test$observed, digits = 2)`, and the largest score of the `r if (have) test$used` simulated responses is
+`r if (have) format(max(test$scores), digits = 2)`.
+
+```{r, fig.alt = "Histogram of the scores of the simulated responses with a vertical line at the score of the data, far to the right."}
+plot(test)
+```
+
+The table of places in the summary says where the model fails. Each line has the logarithm of a Bayes factor for a misfit at that
+place, and a p-value that comes from the same simulated responses. There are many places in a larger model, so look at the column
+`p.adjusted`, which takes their number into account. The last column is the share of the place in the average that makes the
+score, its posterior probability if there is a misfit. The lines without p-values stand for a misfit that is spread over several
+covariates. Here the places with the smallest p-values have to do with bilirubin. The misfit of a covariate often shows up at pairs
+with it as well. The same table can be drawn:
+
+```{r, fig.height = 3.2, fig.alt = "Log Bayes factors of the places, with a line at the 5 percent limit."}
+plot(test, type = "places")
+```
+
+The line marks the 5% limit for the largest Bayes factor of all places.
+
+What does the model miss? The function `misfit_shape()` estimates it.
+
+```{r, fig.alt = "Estimated misfit against bilirubin, with one line for each of the three cut points."}
+plot(misfit_shape(test, "bili"))
+```
+
+Where a curve is above zero, higher stages are more common than the model says. The curves rise steeply at small values of bilirubin
+and fall slowly at large ones. So the effect of bilirubin on the stage is strong at small values and levels off at large ones, as a
+logarithm does. There are few patients with more than 10, and the bands are wide there.
+
+```{r}
+deepgof(stage ~ age + log(bili), data = liver, seed = 1)
+```
+
+On the log scale the test finds no misfit at the 5% level. Keep in mind that this second p-value belongs to a model that was chosen
+after looking at the same data. It describes how well the new model fits, and it is not a fair test of it.
+
+## Interactions, splines and grouped data
+
+The test takes everything that the model contains out of the proposals of the networks. So a model may have interactions,
+polynomials or splines, and the test asks whether something is missing beyond them. The places are the columns of the model matrix. A
+spline with three columns is three places.
+
+The data frame `housing` in MASS is a table of 72 rows. The column `Freq` holds the number of residents in each cell. The test reads
+weights as counts and repeats the rows.
+
+```{r}
+house <- MASS::polr(Sat ~ Infl + Type + Cont, weights = Freq, data = MASS::housing)
+test <- deepgof(house, seed = 1)
+test$p.value
+
+house2 <- MASS::polr(Sat ~ Infl * Type + Cont, weights = Freq, data = MASS::housing)
+deepgof(house2, seed = 1, quiet = TRUE)$p.value
+```
+
+```{r, include = FALSE}
+lr <- as.numeric(2 * (logLik(house2) - logLik(house)))
+p_lr <- pchisq(lr, attr(logLik(house2), "df") - attr(logLik(house), "df"), lower.tail = FALSE)
+```
+
+If you have one kind of misfit in mind, test for that one. The likelihood ratio test for the interaction of influence and type of
+housing, for instance, has a p-value of `r if (have) format(p_lr, digits = 1)`. `deepgof()` is for the question whether anything
+is wrong, and for a single kind of misfit a test made for it can have more power. In a logistic model with a single covariate it had no more
+power than the best published tests; its gain grows with the number of covariates.
+
+A response with more than five categories is merged to five groups. The model is fitted with all categories before that, and it keeps its
+slopes. An offset is a part of the linear predictor.
+
+## Separation
+
+In small data sets the covariates sometimes separate the categories. Then there are no maximum likelihood estimates, and `glm()` warns
+that fitted probabilities are 0 or 1. Here is an example with twelve subjects in a group where everybody had the event.
+
+```{r, warning = FALSE}
+set.seed(2)
+small <- data.frame(dose = round(runif(120, 0, 10), 1), exposed = rep(0:1, c(108, 12)))
+small$event <- ifelse(small$exposed == 1, 1, rbinom(120, 1, plogis(0.4 * small$dose - 2)))
+deepgof(glm(event ~ dose + exposed, family = binomial, data = small), seed = 1)
+```
+
+The test used a penalised fit: the slopes of the standardised covariates have normal prior distributions with standard deviation 5. With
+`penalised = TRUE` you can ask for this fit in any case, and with `penalised = FALSE` you get an error instead.
+
+## Draws or refits
+
+By default the simulated responses are scored at the fit of the observed response (`method = "draws"`). The usual parametric
+bootstrap fits the model again to each simulated response. It is available as `method = "refit"` and takes longer. In our
+simulations the type I error rate was close to the nominal one with both.
+
+```{r}
+deepgof(model, method = "refit", seed = 1)$p.value
+```
+
+With refits the test can stop early when the model clearly fits. That helps in a simulation study or with many models.
+
+```{r}
+deepgof(fit, method = "refit", sequential = TRUE, seed = 1)
+```
+
+The other choice is the number of networks. `networks = "five"` is the default, and `networks = "one"` takes about a fifth of
+the time. Choose the method and the number of networks before you see a p-value.
+
+## What the test was trained for
+
+The training data had six kinds of misfit: curved effects, missing interactions, a wrong link, slopes that differ between the
+categories, a variance that depends on the covariates, and mixtures of two models. They had 100 to 800 rows, up to 15 covariate
+columns and two to five categories. The test is meant for questions of this size and for misfit of these kinds. It gives a
+warning when the data are far from this range. The p-value still comes from your own model then, but we do not know how much power
+the test has. Models with more than 30 covariate columns are refused. The help page of `deepgof()` has the details.
+
+## References
+
+Ebrahim, E. K. (2027). A Pretrained Goodness-of-Fit Test for Logistic and Ordinal Regression. Manuscript.
+
+Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics with S*, 4th edition. Springer, New York.
