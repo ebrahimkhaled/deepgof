@@ -70,10 +70,11 @@ deepgof(stage ~ age + log(bili), data = liver, seed = 1)$p.value
 
 ## Error rate and power
 
-The networks were tested on 79,440 simulated data sets that had no part in the training, with 100 to 800 rows, up to 15 covariate columns and
-six kinds of misfit. The table compares the test with the best of the published tests in each group, at the 5% level. Thirteen published tests were
+The networks were tested on 76,458 simulated data sets that had no part in the training, with 100 to 800 rows, up to 15 covariate columns and
+six kinds of misfit. The table compares the test with the best of the published tests in each group, at the 5% level. Fourteen published tests were
 tried for logistic models (Hosmer-Lemeshow, unweighted sum of squares, McCullagh, Stukel, GiViTI, projection, Stute-Zhu, generalized residual
-prediction, BAGofT, SPARK, and three versions of the global test) and four for proportional-odds models (score test for proportional odds, Brant, Lipsitz, ordinal Hosmer-Lemeshow).
+prediction, BAGofT, SPARK, three versions of the global test, and the test of Yang, Genest and Neslehova of 2026) and five for proportional-odds
+models (score test for proportional odds, Brant, Lipsitz, ordinal Hosmer-Lemeshow, and again the test of Yang, Genest and Neslehova).
 
 | Covariates | Model | Type I error rate | Power | Best published test |
 |---|---|---:|---:|---:|
@@ -86,10 +87,11 @@ prediction, BAGofT, SPARK, and three versions of the global test) and four for p
 | 20 textbook data sets | logistic | 0.056 | 0.45 | 0.33 |
 | | proportional odds | 0.055 | 0.49 | 0.27 |
 
-The power is size-adjusted and averaged over the kinds of misfit. Two special tests did better at their own task: the score test for proportional odds
-when slopes differ between the cut points (by 0.06 with the textbook data, by nothing elsewhere), and the test of the unweighted sum of squares for a
-Cauchy link. For wrong links in logistic models as a whole the test was about as good as the best published test, and the score test of Stukel
-was better when some responses were recorded in the wrong category. With fewer than 15 rows for each parameter the error rate was 6% to 7%,
+The power is size-adjusted and averaged over the kinds of misfit. Some published tests did better at a single task: the score test for proportional
+odds when slopes differ between the cut points (by 0.06 with the textbook data, by nothing elsewhere), the test of Yang, Genest and Neslehova for a
+wrong link in proportional-odds models (by 0.08 with the textbook data, by at most 0.01 elsewhere), and the test of the unweighted sum of squares
+for a Cauchy link in logistic models. For wrong links in logistic models as a whole the test was about as good as the best published test, and the
+score test of Stukel was better when some responses were recorded in the wrong category. With fewer than 15 rows for each parameter the error rate was 6% to 7%,
 and 7.5% if the covariates had no effect; `leverage = TRUE` keeps it below 5%.
 
 For logistic models the gain in power grows with the number of covariate columns. With a single column there was none, and the score test of Stukel
