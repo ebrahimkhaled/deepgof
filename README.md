@@ -89,9 +89,9 @@ models (score test for proportional odds, Brant, Lipsitz, ordinal Hosmer-Lemesho
 
 The power is size-adjusted and averaged over the kinds of misfit. Some published tests did better at a single task: the score test for proportional
 odds when slopes differ between the cut points (by 0.06 with the textbook data, by nothing elsewhere), the test of Yang, Genest and Neslehova for a
-wrong link in proportional-odds models (by 0.08 with the textbook data, by at most 0.01 elsewhere), and the test of the unweighted sum of squares
-for a Cauchy link in logistic models. For wrong links in logistic models as a whole the test was about as good as the best published test, and the
-score test of Stukel was better when some responses were recorded in the wrong category. With fewer than 15 rows for each parameter the error rate was 6% to 7%,
+wrong link in proportional-odds models (by 0.08 with the textbook data, by at most 0.01 elsewhere), and the score test of Stukel in logistic models
+with a Cauchy link or with some responses recorded in the wrong category. For wrong links in logistic models as a whole the test was about as good
+as the best published test. With fewer than 15 rows for each parameter the error rate was 6% to 7%,
 and 7.5% if the covariates had no effect; `leverage = TRUE` keeps it below 5%.
 
 For logistic models the gain in power grows with the number of covariate columns. With a single column there was none, and the score test of Stukel
